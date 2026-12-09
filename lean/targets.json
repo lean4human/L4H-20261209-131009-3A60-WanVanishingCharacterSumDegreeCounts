@@ -24,6 +24,30 @@
           "value": "系数公式给出原题范围内每个次数的计数。它用 Frobenius 指数轨道描述迹码，并通过迹纤维的大小，把对偶码的系数转换为多项式个数。"
         }
       },
+      "review": {
+        "boundary_cases": "The zero polynomial has sum q. The zero exact-degree count is separate, the successor binder starts at degree one, and at the last cutoff the zero dual word recovers (5.1).",
+        "correspondence": {
+          "conclusion": "The proposition gives every cumulative count, both zero-degree values, each positive exact-degree difference and the terminal total in (5.1). This answers the per-degree alternative in Problem 5.2.",
+          "correspondence": "The exact-degree subtype counts polynomials before evaluation with precisely the vanishing property from §5. The coefficient formula specifies cumulative counts and the consecutive difference determines each M_r(q).",
+          "definitions": "The finite field, canonical prime-field absolute trace and fixed nontrivial additive character reproduce S_q. The orbit labels, reflected dual, balanced monomial and Fourier coefficient specify the answer formula in the frozen README.",
+          "hypotheses": "The target ranges over finite fields of prime characteristic and nontrivial additive characters of their prime fields. The asserted degrees range from zero to q−1.",
+          "reviewer": "site-review-nKsuLwbAzd9m6sR2Ci9YFqT5HPbYbLe5YXyvhsSNgvI",
+          "scope": "The source question is Problem 5.2. The neighboring second moment, pointwise classification, extension-field vanishing and large-characteristic nonvanishing have separate text coordinates.",
+          "source_statement": "Wan’s §5, page 11, defines M_r(q) by exact degree and asks for each M_r(q) or the degree distribution. The preceding definition and equation (5.1) fix the vanishing condition and the aggregate."
+        },
+        "dependencies": "The formula uses trace balance, interpolation, trace-evaluation fibers and the complete weight transform. The target defines the formula in Mathlib and the proof citation uses the fixed TrureTuring declaration.",
+        "domains": "Finite F has q = p^m with m at least one. Coefficients lie in F, trace symbols in ZMod p, degrees in WithBot ℕ, and Fourier coefficient and count equalities in ℂ.",
+        "evidence": {
+          "audit_sha256": "706cca1265c410b7ad2b329694b034133852f88c1a5c8385990399bd47489f81",
+          "owner_pull_request": 1,
+          "proposal_sha256": "34948e1446b321c85af7795b4703ecbec086012c6cac978f76131f802c84154c"
+        },
+        "nonvacuity": "F may be the two-element field with ψ(1) = −1. The polynomial t has zero character sum and lies at the last cutoff, so the proposition addresses a nonempty count.",
+        "preparer": "site-publication-adb7b1a81d58d41855e38acc608c3b6eac487a02",
+        "reviewer": "site-review-nKsuLwbAzd9m6sR2Ci9YFqT5HPbYbLe5YXyvhsSNgvI",
+        "source_sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548",
+        "target_digest": "f10009dcaf2e5d8a79ccfbdf1c852fdf661e90ac3ba3f15d6d97f3932e084955"
+      },
       "source": {
         "authors": [
           "Daqing Wan"
@@ -34,7 +58,7 @@
         "revision": "adb7b1a81d58d41855e38acc608c3b6eac487a02",
         "sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "f10009dcaf2e5d8a79ccfbdf1c852fdf661e90ac3ba3f15d6d97f3932e084955"
     }
   }
