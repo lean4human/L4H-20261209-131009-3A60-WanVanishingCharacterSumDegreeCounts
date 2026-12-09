@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(F=\\mathbb F_q\\) be a finite field of characteristic \\(p\\), and fix a nontrivial additive character \\(\\psi_0:\\mathbb F_p\\to\\mathbb C^\\times\\). Write\n\\[\nS_q(f)=\\sum_{x\\in F}\\psi_0(\\operatorname{Tr}_{F/\\mathbb F_p}(f(x))),",
+      "id": "field-and-character",
+      "lean_fragment": "  ∀ (p : ℕ) (F : Type u) [Fact p.Prime] [Field F] [Fintype F] [CharP F p]\n    (ψ : AddChar (ZMod p) ℂ), ψ ≠ 1 →\n    letI : Algebra (ZMod p) F := ZMod.algebra F p\n    let q := Fintype.card F\n    let S (f : F[X]) := ∑ x : F, ψ (Algebra.trace (ZMod p) F (f.eval x))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Reduce exponent labels using \\(\\lambda(0)=0\\) and \\(\\lambda(n)=1+((n-1)\\bmod N)\\) for \\(n>0\\). At cutoff \\(r\\), take\n\\[\nA_r=\\{\\lambda(e p^i):0\\le e\\le r,\\ 0\\le i<m\\},\\qquad d_r=|A_r|.",
+      "id": "orbit-labels",
+      "lean_fragment": "def wanReduceLabel (last n : ℕ) : ℕ :=\n  if n = 0 then 0 else (n - 1) % last + 1\n\nabbrev wanLast (F : Type u) [Fintype F] : ℕ := Fintype.card F - 1\n\nnoncomputable def wanOrbitLabels (K F : Type*) [Field K] [Fintype K]\n    [Field F] [Fintype F] [Algebra K F] (r : ℕ) : Finset ℕ :=\n  ((Finset.range (r + 1)) ×ˢ (Finset.range (Module.finrank K F))).image\n    fun ei => wanReduceLabel (wanLast F) (ei.1 * Fintype.card K ^ ei.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For \\(r<N\\), let \\(D_r\\) consist of the words \\(w:F\\to\\mathbb F_p\\) whose embedded interpolant over \\(F\\) of degree at most \\(N\\) has support in\n\\[\n\\{j:0\\le j<N,\\ j=0\\ \\text{or}\\ N-j\\notin A_r\\}.\n\\]\nAt \\(r=N\\), let \\(D_N=\\{0\\}\\).",
+      "id": "reflected-dual",
+      "lean_fragment": "noncomputable def wanDualOrbitLabels (K F : Type*) [Field K] [Fintype K]\n    [Field F] [Fintype F] [Algebra K F] (r : ℕ) : Finset ℕ := by\n  classical\n  exact (Finset.range (wanLast F)).filter fun j =>\n    j = 0 ∨ wanLast F - j ∉ wanOrbitLabels K F r\n\nnoncomputable def wanInterpolate {F : Type u} [Field F] [Fintype F] (w : F → F) : F[X] := by\n  classical\n  exact Lagrange.interpolate Finset.univ id w\n\n/-- Interpolation support for the reflected dual below the final cutoff. -/\ndef wanReflectedWord (p : ℕ) (F : Type u) [Fact p.Prime] [Field F] [Fintype F]\n    [Algebra (ZMod p) F] (r : ℕ) (w : F → ZMod p) : Prop :=\n  if r < wanLast F then\n    ∀ j ∉ wanDualOrbitLabels (ZMod p) F r,\n      (wanInterpolate (algebraMap (ZMod p) F ∘ w)).coeff j = 0\n  else w = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use one variable \\(X_a\\) per prime-field symbol \\(a\\), and let \\([c]\\) extract the coefficient of \\(\\prod_{a\\in\\mathbb F_p}X_a^{q/p}\\).",
+      "id": "balanced-composition",
+      "lean_fragment": "noncomputable def wanBalancedComposition (p q : ℕ) [NeZero p] : ZMod p →₀ ℕ :=\n  Finsupp.equivFunOnFinite.symm (fun _ => q / p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define\n\\[\nU_r=\\frac{p^{m(r+1)-d_r}}{p^{q-d_r}}\\,[c]\\sum_{w\\in D_r}\\prod_{x\\in F}\n   \\left(\\sum_{a\\in\\mathbb F_p}\\zeta^{\\overline{w(x)a}}X_a\\right),\n\\]\nwhere \\(\\overline b\\) is the representative of \\(b\\in\\mathbb F_p\\) in \\(\\{0,\\ldots,p-1\\}\\).",
+      "id": "fourier-formula",
+      "lean_fragment": "noncomputable def wanCumulativeFormula (p : ℕ) (F : Type u) [Fact p.Prime] [Field F]\n    [Fintype F] [Algebra (ZMod p) F] (ζ : ℂ) (r : ℕ) : ℂ := by\n  classical\n  let q := Fintype.card F\n  let m := Module.finrank (ZMod p) F\n  let d := (wanOrbitLabels (ZMod p) F r).card\n  exact (p ^ (m * (r + 1) - d) : ℕ) *\n    ((∑ w : {w : F → ZMod p // wanReflectedWord p F r w},\n        ∏ x : F, ∑ a : ZMod p,\n          MvPolynomial.C (ζ ^ (w.val x * a).val) * MvPolynomial.X a).coeff\n        (wanBalancedComposition p q) /\n      (p ^ (q - d) : ℕ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that \\(U_r\\) counts the polynomials of degree at most \\(r\\) with \\(S_q(f)=0\\).",
+      "id": "cumulative-count",
+      "lean_fragment": "    (∀ r : ℕ, r ≤ q - 1 →\n      (Nat.card {f : F[X] // f.degree ≤ (r : WithBot ℕ) ∧ S f = 0} : ℂ) = U r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In particular, \\(M_0(q)=U_0=0\\)",
+      "id": "degree-zero",
+      "lean_fragment": "    (Nat.card {f : F[X] // f.degree = 0 ∧ S f = 0} = 0 ∧ U 0 = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\(M_r(q)=U_r-U_{r-1}\\) for \\(1\\le r\\le q-1\\).",
+      "id": "positive-exact-degree",
+      "lean_fragment": "    (∀ r : ℕ, r + 1 ≤ q - 1 →\n      (Nat.card {f : F[X] // f.degree = ((r + 1 : ℕ) : WithBot ℕ) ∧ S f = 0} : ℂ) =\n        U (r + 1) - U r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At the final cutoff recover Wan's total (5.1),\n\\[\nU_{q-1}=\\left(\\frac qp\\right)^q\\binom{q}{q/p,\\ldots,q/p},\n\\]\nwith \\(p\\) entries in the multinomial.",
+      "id": "terminal-total",
+      "lean_fragment": "    U (q - 1) = ((q / p) ^ q * Nat.multinomial Finset.univ (fun _ : ZMod p => q / p) : ℕ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-adb7b1a81d58d41855e38acc608c3b6eac487a02",
+  "reading": {
+    "en": {
+      "contribution": "A balanced Fourier coefficient specifies the cumulative count at each cutoff. Consecutive differences give the exact-degree counts, with an explicit degree-zero value and the terminal multinomial.",
+      "credit": "Daqing Wan posed Problem 5.2 and established trace balance and the aggregate count in arXiv:2611.37138v1. Delsarte’s duality and the complete MacWilliams transform supply background. TrureTuring records the all-degree formal derivation at revision 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "Wan’s equation (5.1) counts the polynomials with vanishing standard exponential sum over the whole interval from 0 to q−1. Problem 5.2 asks how that total is distributed by exact polynomial degree.",
+      "statement": "Let \\(F=\\mathbb F_q\\) be a finite field of characteristic \\(p\\), and fix a nontrivial additive character \\(\\psi_0:\\mathbb F_p\\to\\mathbb C^\\times\\). Write\n\\[\nS_q(f)=\\sum_{x\\in F}\\psi_0(\\operatorname{Tr}_{F/\\mathbb F_p}(f(x))),\\qquad\nM_r(q)=\\#\\{f\\in F[t]:\\deg f=r,\\ S_q(f)=0\\}.\n\\]\nWan's Problem 5.2 asks for \\(M_r(q)\\) at each \\(0\\le r\\le q-1\\), or for its distribution as \\(r\\) varies. The following finite coefficient formula specifies a count at every degree.\n\nPut \\(N=q-1\\), \\(m=[F:\\mathbb F_p]\\) and \\(\\zeta=\\psi_0(1)\\). Reduce exponent labels using \\(\\lambda(0)=0\\) and \\(\\lambda(n)=1+((n-1)\\bmod N)\\) for \\(n>0\\). At cutoff \\(r\\), take\n\\[\nA_r=\\{\\lambda(e p^i):0\\le e\\le r,\\ 0\\le i<m\\},\\qquad d_r=|A_r|.\n\\]\nFor \\(r<N\\), let \\(D_r\\) consist of the words \\(w:F\\to\\mathbb F_p\\) whose embedded interpolant over \\(F\\) of degree at most \\(N\\) has support in\n\\[\n\\{j:0\\le j<N,\\ j=0\\ \\text{or}\\ N-j\\notin A_r\\}.\n\\]\nAt \\(r=N\\), let \\(D_N=\\{0\\}\\). Use one variable \\(X_a\\) per prime-field symbol \\(a\\), and let \\([c]\\) extract the coefficient of \\(\\prod_{a\\in\\mathbb F_p}X_a^{q/p}\\). Define\n\\[\nU_r=\\frac{p^{m(r+1)-d_r}}{p^{q-d_r}}\\,[c]\\sum_{w\\in D_r}\\prod_{x\\in F}\n   \\left(\\sum_{a\\in\\mathbb F_p}\\zeta^{\\overline{w(x)a}}X_a\\right),\n\\]\nwhere \\(\\overline b\\) is the representative of \\(b\\in\\mathbb F_p\\) in \\(\\{0,\\ldots,p-1\\}\\).\n\nShow that \\(U_r\\) counts the polynomials of degree at most \\(r\\) with \\(S_q(f)=0\\). In particular, \\(M_0(q)=U_0=0\\) and \\(M_r(q)=U_r-U_{r-1}\\) for \\(1\\le r\\le q-1\\). At the final cutoff recover Wan's total (5.1),\n\\[\nU_{q-1}=\\left(\\frac qp\\right)^q\\binom{q}{q/p,\\ldots,q/p},\n\\]\nwith \\(p\\) entries in the multinomial.",
+      "title": "Wan’s Problem 5.2 on exact-degree counts for vanishing exponential sums"
+    },
+    "zh": {
+      "contribution": "冻结命题用平衡组成对应的有限 Fourier 系数给出各截点的累积计数，用相邻截点之差给出精确次数计数，并明确零次及末端的取值。",
+      "credit": "Daqing Wan 在 arXiv:2611.37138v1 提出问题 5.2，并给出迹值平衡判据及总计数。Delsarte 的对偶关系与完全 MacWilliams 变换提供编码理论背景。TrureTuring 在固定提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 记录逐次数公式的形式化推导。",
+      "motivation": "Wan 的式 (5.1) 给出从零次到 q−1 次的标准指数和消失多项式总数。问题 5.2 追问这个总数在各个精确次数上的分布。",
+      "statement": "设 \\(F=\\mathbb F_q\\) 是任意特征为 \\(p\\) 的有限域，固定一个非平凡加性特征标 \\(\\psi_0:\\mathbb F_p\\to\\mathbb C^\\times\\)。记\n\\[\nS_q(f)=\\sum_{x\\in F}\\psi_0(\\operatorname{Tr}_{F/\\mathbb F_p}(f(x))),\\qquad\nM_r(q)=\\#\\{f\\in F[t]:\\deg f=r,\\ S_q(f)=0\\}.\n\\]\nWan 的问题 5.2 要求对每个 \\(0\\le r\\le q-1\\) 确定 \\(M_r(q)\\)，或确定它随 \\(r\\) 变化的分布。下列有限系数公式给出每个次数的计数。\n\n记 \\(N=q-1\\)、\\(m=[F:\\mathbb F_p]\\) 及 \\(\\zeta=\\psi_0(1)\\)。定义指数标签约化 \\(\\lambda(0)=0\\)，且对 \\(n>0\\) 定义 \\(\\lambda(n)=1+((n-1)\\bmod N)\\)。对给定的次数上限 \\(r\\)，令\n\\[\nA_r=\\{\\lambda(e p^i):0\\le e\\le r,\\ 0\\le i<m\\},\\qquad d_r=|A_r|.\n\\]\n若 \\(r<N\\)，令 \\(D_r\\) 为满足下列条件的字 \\(w:F\\to\\mathbb F_p\\) 的集合。把 \\(w\\) 的值嵌入 \\(F\\) 后，唯一一个次数至多为 \\(N\\) 的插值多项式，其非零系数的指数均在\n\\[\n\\{j:0\\le j<N,\\ j=0\\ \\text{或}\\ N-j\\notin A_r\\}\n\\]\n中。到 \\(r=N\\) 时令 \\(D_N=\\{0\\}\\)。对每个素域符号 \\(a\\) 取变量 \\(X_a\\)，以 \\([c]\\) 表示提取单项式 \\(\\prod_{a\\in\\mathbb F_p}X_a^{q/p}\\) 的系数。定义\n\\[\nU_r=\\frac{p^{m(r+1)-d_r}}{p^{q-d_r}}\\,[c]\\sum_{w\\in D_r}\\prod_{x\\in F}\n   \\left(\\sum_{a\\in\\mathbb F_p}\\zeta^{\\overline{w(x)a}}X_a\\right),\n\\]\n其中 \\(\\overline b\\) 表示 \\(b\\in\\mathbb F_p\\) 在 \\(\\{0,\\ldots,p-1\\}\\) 中的代表元。\n\n证明 \\(U_r\\) 等于次数至多为 \\(r\\) 且满足 \\(S_q(f)=0\\) 的多项式个数。特别地，\\(M_0(q)=U_0=0\\)，且对 \\(1\\le r\\le q-1\\)，有 \\(M_r(q)=U_r-U_{r-1}\\)。在最后一个次数上限处得到 Wan 的式 (5.1)\n\\[\nU_{q-1}=\\left(\\frac qp\\right)^q\\binom{q}{q/p,\\ldots,q/p},\n\\]\n其中多项式系数的下标共有 \\(p\\) 项。",
+      "title": "Wan 问题 5.2 中指数和为零的多项式逐次数计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-131009-3A60-WanVanishingCharacterSumDegreeCounts",
+  "review_scope": {
+    "boundary_cases": "The zero polynomial has sum q. The zero exact-degree count is separate, the successor binder starts at degree one, and at the last cutoff the zero dual word recovers (5.1).",
+    "correspondence": {
+      "conclusion": "The proposition gives every cumulative count, both zero-degree values, each positive exact-degree difference and the terminal total in (5.1). This answers the per-degree alternative in Problem 5.2.",
+      "correspondence": "The exact-degree subtype counts polynomials before evaluation with precisely the vanishing property from §5. The coefficient formula specifies cumulative counts and the consecutive difference determines each M_r(q).",
+      "definitions": "The finite field, canonical prime-field absolute trace and fixed nontrivial additive character reproduce S_q. The orbit labels, reflected dual, balanced monomial and Fourier coefficient specify the answer formula in the frozen README.",
+      "hypotheses": "The target ranges over finite fields of prime characteristic and nontrivial additive characters of their prime fields. The asserted degrees range from zero to q−1.",
+      "reviewer": "site-review-nKsuLwbAzd9m6sR2Ci9YFqT5HPbYbLe5YXyvhsSNgvI",
+      "scope": "The source question is Problem 5.2. The neighboring second moment, pointwise classification, extension-field vanishing and large-characteristic nonvanishing have separate text coordinates.",
+      "source_statement": "Wan’s §5, page 11, defines M_r(q) by exact degree and asks for each M_r(q) or the degree distribution. The preceding definition and equation (5.1) fix the vanishing condition and the aggregate."
+    },
+    "dependencies": "The formula uses trace balance, interpolation, trace-evaluation fibers and the complete weight transform. The target defines the formula in Mathlib and the proof citation uses the fixed TrureTuring declaration.",
+    "domains": "Finite F has q = p^m with m at least one. Coefficients lie in F, trace symbols in ZMod p, degrees in WithBot ℕ, and Fourier coefficient and count equalities in ℂ.",
+    "nonvacuity": "F may be the two-element field with ψ(1) = −1. The polynomial t has zero character sum and lies at the last cutoff, so the proposition addresses a nonempty count.",
+    "preparer": "site-publication-adb7b1a81d58d41855e38acc608c3b6eac487a02",
+    "reviewer": "site-review-nKsuLwbAzd9m6sR2Ci9YFqT5HPbYbLe5YXyvhsSNgvI",
+    "source_sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548",
+    "target_digest": "f10009dcaf2e5d8a79ccfbdf1c852fdf661e90ac3ba3f15d6d97f3932e084955"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Daqing Wan"
+    ],
+    "locator": "§5, p. 11, Problem 5.2 and the preceding definition of M_r(q) and equation (5.1). The standard character is defined on p. 10.",
+    "path": "README.md",
+    "prior_credit": "Wan proves the trace-balance criterion and the total over degrees in (5.1). The degree-by-degree formula uses Delsarte’s trace and subfield-subcode duality and the complete MacWilliams transform. TrureTuring records a formal derivation of the reflected dual coefficient formula and the exact-degree counts.",
+    "revision": "adb7b1a81d58d41855e38acc608c3b6eac487a02",
+    "sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548"
+  },
+  "source_digest": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548",
+  "sources": {
+    "README.md": {
+      "sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Algebra.ZMod\nimport Mathlib.Algebra.MvPolynomial.Coeff\nimport Mathlib.Analysis.Complex.Basic\nimport Mathlib.FieldTheory.Finite.Trace\nimport Mathlib.LinearAlgebra.Lagrange\nimport Mathlib.NumberTheory.LegendreSymbol.AddCharacter\n\nopen scoped BigOperators Polynomial\n\nuniverse u\n\n/-- Zero and the last positive exponent are separate labels for evaluation at zero. -/\ndef wanReduceLabel (last n : ℕ) : ℕ :=\n  if n = 0 then 0 else (n - 1) % last + 1\n\nabbrev wanLast (F : Type u) [Fintype F] : ℕ := Fintype.card F - 1\n\nnoncomputable def wanOrbitLabels (K F : Type*) [Field K] [Fintype K]\n    [Field F] [Fintype F] [Algebra K F] (r : ℕ) : Finset ℕ :=\n  ((Finset.range (r + 1)) ×ˢ (Finset.range (Module.finrank K F))).image\n    fun ei => wanReduceLabel (wanLast F) (ei.1 * Fintype.card K ^ ei.2)\n\nnoncomputable def wanDualOrbitLabels (K F : Type*) [Field K] [Fintype K]\n    [Field F] [Fintype F] [Algebra K F] (r : ℕ) : Finset ℕ := by\n  classical\n  exact (Finset.range (wanLast F)).filter fun j =>\n    j = 0 ∨ wanLast F - j ∉ wanOrbitLabels K F r\n\nnoncomputable def wanInterpolate {F : Type u} [Field F] [Fintype F] (w : F → F) : F[X] := by\n  classical\n  exact Lagrange.interpolate Finset.univ id w\n\n/-- Interpolation support for the reflected dual below the final cutoff. -/\ndef wanReflectedWord (p : ℕ) (F : Type u) [Fact p.Prime] [Field F] [Fintype F]\n    [Algebra (ZMod p) F] (r : ℕ) (w : F → ZMod p) : Prop :=\n  if r < wanLast F then\n    ∀ j ∉ wanDualOrbitLabels (ZMod p) F r,\n      (wanInterpolate (algebraMap (ZMod p) F ∘ w)).coeff j = 0\n  else w = 0\n\nnoncomputable def wanBalancedComposition (p q : ℕ) [NeZero p] : ZMod p →₀ ℕ :=\n  Finsupp.equivFunOnFinite.symm (fun _ => q / p)\n\n/-- The balanced Fourier coefficient, normalized by the dual size and the number of lifts. -/\nnoncomputable def wanCumulativeFormula (p : ℕ) (F : Type u) [Fact p.Prime] [Field F]\n    [Fintype F] [Algebra (ZMod p) F] (ζ : ℂ) (r : ℕ) : ℂ := by\n  classical\n  let q := Fintype.card F\n  let m := Module.finrank (ZMod p) F\n  let d := (wanOrbitLabels (ZMod p) F r).card\n  exact (p ^ (m * (r + 1) - d) : ℕ) *\n    ((∑ w : {w : F → ZMod p // wanReflectedWord p F r w},\n        ∏ x : F, ∑ a : ZMod p,\n          MvPolynomial.C (ζ ^ (w.val x * a).val) * MvPolynomial.X a).coeff\n        (wanBalancedComposition p q) /\n      (p ^ (q - d) : ℕ))\n\n/-- Wan, Problem 5.2, with the degree cutoffs in the published range. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) (F : Type u) [Fact p.Prime] [Field F] [Fintype F] [CharP F p]\n    (ψ : AddChar (ZMod p) ℂ), ψ ≠ 1 →\n    letI : Algebra (ZMod p) F := ZMod.algebra F p\n    let q := Fintype.card F\n    let S (f : F[X]) := ∑ x : F, ψ (Algebra.trace (ZMod p) F (f.eval x))\n    let U := wanCumulativeFormula p F (ψ 1)\n    (∀ r : ℕ, r ≤ q - 1 →\n      (Nat.card {f : F[X] // f.degree ≤ (r : WithBot ℕ) ∧ S f = 0} : ℂ) = U r) ∧\n    (Nat.card {f : F[X] // f.degree = 0 ∧ S f = 0} = 0 ∧ U 0 = 0) ∧\n    (∀ r : ℕ, r + 1 ≤ q - 1 →\n      (Nat.card {f : F[X] // f.degree = ((r + 1 : ℕ) : WithBot ℕ) ∧ S f = 0} : ℂ) =\n        U (r + 1) - U r) ∧\n    U (q - 1) = ((q / p) ^ q * Nat.multinomial Finset.univ (fun _ : ZMod p => q / p) : ℕ)\n",
+    "state": "preparing",
+    "target_digest": "f10009dcaf2e5d8a79ccfbdf1c852fdf661e90ac3ba3f15d6d97f3932e084955"
+  },
+  "target_id": "proposition"
+}
