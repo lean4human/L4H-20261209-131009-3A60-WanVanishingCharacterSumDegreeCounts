@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-131009-3A60-WanVanishingCharacterSumDegreeCounts",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(F=\\mathbb F_q\\) be a finite field of characteristic \\(p\\), and fix a nontrivial additive character \\(\\psi_0:\\mathbb F_p\\to\\mathbb C^\\times\\). Write\n\\[\nS_q(f)=\\sum_{x\\in F}\\psi_0(\\operatorname{Tr}_{F/\\mathbb F_p}(f(x))),\\qquad\nM_r(q)=\\#\\{f\\in F[t]:\\deg f=r,\\ S_q(f)=0\\}.\n\\]\nWan's Problem 5.2 asks for \\(M_r(q)\\) at each \\(0\\le r\\le q-1\\), or for its distribution as \\(r\\) varies. The following finite coefficient formula specifies a count at every degree.\n\nPut \\(N=q-1\\), \\(m=[F:\\mathbb F_p]\\) and \\(\\zeta=\\psi_0(1)\\). Reduce exponent labels using \\(\\lambda(0)=0\\) and \\(\\lambda(n)=1+((n-1)\\bmod N)\\) for \\(n>0\\). At cutoff \\(r\\), take\n\\[\nA_r=\\{\\lambda(e p^i):0\\le e\\le r,\\ 0\\le i<m\\},\\qquad d_r=|A_r|.\n\\]\nFor \\(r<N\\), let \\(D_r\\) consist of the words \\(w:F\\to\\mathbb F_p\\) whose embedded interpolant over \\(F\\) of degree at most \\(N\\) has support in\n\\[\n\\{j:0\\le j<N,\\ j=0\\ \\text{or}\\ N-j\\notin A_r\\}.\n\\]\nAt \\(r=N\\), let \\(D_N=\\{0\\}\\). Use one variable \\(X_a\\) per prime-field symbol \\(a\\), and let \\([c]\\) extract the coefficient of \\(\\prod_{a\\in\\mathbb F_p}X_a^{q/p}\\). Define\n\\[\nU_r=\\frac{p^{m(r+1)-d_r}}{p^{q-d_r}}\\,[c]\\sum_{w\\in D_r}\\prod_{x\\in F}\n   \\left(\\sum_{a\\in\\mathbb F_p}\\zeta^{\\overline{w(x)a}}X_a\\right),\n\\]\nwhere \\(\\overline b\\) is the representative of \\(b\\in\\mathbb F_p\\) in \\(\\{0,\\ldots,p-1\\}\\).\n\nShow that \\(U_r\\) counts the polynomials of degree at most \\(r\\) with \\(S_q(f)=0\\). In particular, \\(M_0(q)=U_0=0\\) and \\(M_r(q)=U_r-U_{r-1}\\) for \\(1\\le r\\le q-1\\). At the final cutoff recover Wan's total (5.1),\n\\[\nU_{q-1}=\\left(\\frac qp\\right)^q\\binom{q}{q/p,\\ldots,q/p},\n\\]\nwith \\(p\\) entries in the multinomial.",
+          "title": "Wan’s Problem 5.2 on exact-degree counts for vanishing exponential sums",
+          "value": "The coefficient formula computes the individual counts across the whole degree range. It uses Frobenius exponent orbits to describe the trace code and converts a dual code coefficient to a polynomial count by the size of a trace fiber."
+        },
+        "zh": {
+          "statement": "设 \\(F=\\mathbb F_q\\) 是任意特征为 \\(p\\) 的有限域，固定一个非平凡加性特征标 \\(\\psi_0:\\mathbb F_p\\to\\mathbb C^\\times\\)。记\n\\[\nS_q(f)=\\sum_{x\\in F}\\psi_0(\\operatorname{Tr}_{F/\\mathbb F_p}(f(x))),\\qquad\nM_r(q)=\\#\\{f\\in F[t]:\\deg f=r,\\ S_q(f)=0\\}.\n\\]\nWan 的问题 5.2 要求对每个 \\(0\\le r\\le q-1\\) 确定 \\(M_r(q)\\)，或确定它随 \\(r\\) 变化的分布。下列有限系数公式给出每个次数的计数。\n\n记 \\(N=q-1\\)、\\(m=[F:\\mathbb F_p]\\) 及 \\(\\zeta=\\psi_0(1)\\)。定义指数标签约化 \\(\\lambda(0)=0\\)，且对 \\(n>0\\) 定义 \\(\\lambda(n)=1+((n-1)\\bmod N)\\)。对给定的次数上限 \\(r\\)，令\n\\[\nA_r=\\{\\lambda(e p^i):0\\le e\\le r,\\ 0\\le i<m\\},\\qquad d_r=|A_r|.\n\\]\n若 \\(r<N\\)，令 \\(D_r\\) 为满足下列条件的字 \\(w:F\\to\\mathbb F_p\\) 的集合。把 \\(w\\) 的值嵌入 \\(F\\) 后，唯一一个次数至多为 \\(N\\) 的插值多项式，其非零系数的指数均在\n\\[\n\\{j:0\\le j<N,\\ j=0\\ \\text{或}\\ N-j\\notin A_r\\}\n\\]\n中。到 \\(r=N\\) 时令 \\(D_N=\\{0\\}\\)。对每个素域符号 \\(a\\) 取变量 \\(X_a\\)，以 \\([c]\\) 表示提取单项式 \\(\\prod_{a\\in\\mathbb F_p}X_a^{q/p}\\) 的系数。定义\n\\[\nU_r=\\frac{p^{m(r+1)-d_r}}{p^{q-d_r}}\\,[c]\\sum_{w\\in D_r}\\prod_{x\\in F}\n   \\left(\\sum_{a\\in\\mathbb F_p}\\zeta^{\\overline{w(x)a}}X_a\\right),\n\\]\n其中 \\(\\overline b\\) 表示 \\(b\\in\\mathbb F_p\\) 在 \\(\\{0,\\ldots,p-1\\}\\) 中的代表元。\n\n证明 \\(U_r\\) 等于次数至多为 \\(r\\) 且满足 \\(S_q(f)=0\\) 的多项式个数。特别地，\\(M_0(q)=U_0=0\\)，且对 \\(1\\le r\\le q-1\\)，有 \\(M_r(q)=U_r-U_{r-1}\\)。在最后一个次数上限处得到 Wan 的式 (5.1)\n\\[\nU_{q-1}=\\left(\\frac qp\\right)^q\\binom{q}{q/p,\\ldots,q/p},\n\\]\n其中多项式系数的下标共有 \\(p\\) 项。",
+          "title": "Wan 问题 5.2 中指数和为零的多项式逐次数计数",
+          "value": "系数公式给出原题范围内每个次数的计数。它用 Frobenius 指数轨道描述迹码，并通过迹纤维的大小，把对偶码的系数转换为多项式个数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Daqing Wan"
+        ],
+        "locator": "§5, p. 11, Problem 5.2 and the preceding definition of M_r(q) and equation (5.1). The standard character is defined on p. 10.",
+        "path": "README.md",
+        "prior_credit": "Wan proves the trace-balance criterion and the total over degrees in (5.1). The degree-by-degree formula uses Delsarte’s trace and subfield-subcode duality and the complete MacWilliams transform. TrureTuring records a formal derivation of the reflected dual coefficient formula and the exact-degree counts.",
+        "revision": "adb7b1a81d58d41855e38acc608c3b6eac487a02",
+        "sha256": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548"
+      },
+      "state": "preparing",
+      "target_digest": "f10009dcaf2e5d8a79ccfbdf1c852fdf661e90ac3ba3f15d6d97f3932e084955"
+    }
+  }
 }
