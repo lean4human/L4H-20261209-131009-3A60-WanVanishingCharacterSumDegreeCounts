@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The field can have prime order or be a proper extension, including characteristic two. The evaluation index includes the zero field element.",
+      "clause": "field-and-character",
+      "conclusion": "The resulting S is Wan’s standard character sum on a polynomial, with vanishing expressed as equality to complex zero.",
+      "definitions": "ZMod p is the prime field and its canonical algebra in F gives the absolute trace. The sum evaluates the polynomial at every element of F and applies ψ to the trace.",
+      "dependencies": "ZMod.algebra fixes the prime-field embedding, Algebra.trace is the trace for that algebra, and Fintype provides the summation over F.",
+      "hypotheses": "The field instances give q = p^m with m positive. The condition ψ ≠ 1 is the nontriviality requirement in §5.",
+      "nonvacuity": "Over the two-element field, the nontrivial character takes 1 to −1 and the sum for f(t) = t vanishes.",
+      "quantifiers": "For every prime and every finite field of that characteristic, the statement fixes a nontrivial additive character of the prime field before quantifying over degree cutoffs.",
+      "scope_and_credit": "Daqing Wan defines the standard character and one-variable sum on page 10 of the fixed arXiv version.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The label zero remains distinct from the label N of positive multiples of N. At r = N the i = 0 labels fill all q positions.",
+      "clause": "orbit-labels",
+      "conclusion": "The two branches give λ(0) = 0 and λ(n) = 1 + ((n−1) mod N) for positive n, yielding exactly the displayed A_r.",
+      "definitions": "The image applies λ to e p^i when K is ZMod p, and its cardinality counts the distinct exponent labels.",
+      "dependencies": "Finset.range uses exclusive upper bounds and Finset.image removes repetitions. Fintype.card and Module.finrank supply the field data.",
+      "hypotheses": "The finite field has at least two elements, so N = q−1 is positive. The prime-field cardinality and extension finrank give p and m.",
+      "nonvacuity": "At r = 0 the ranges contain e = i = 0. The image size is bounded by q and by m(r+1).",
+      "quantifiers": "For each fixed r the pairs range over exponents e from zero through r and Frobenius indices i from zero through m−1.",
+      "scope_and_credit": "This exponent support belongs to the frozen answer formula. Wan’s Problem 5.2 supplies the exact-degree counting question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Below the final cutoff the label j = 0 is allowed and j = N is excluded. At the final cutoff the singleton clause applies.",
+      "clause": "reflected-dual",
+      "conclusion": "The vanishing of every excluded coefficient is precisely support containment. The terminal branch makes D_N the singleton zero word.",
+      "definitions": "Lagrange interpolation embeds the word in F. The allowed labels satisfy j < N and either j = 0 or N−j outside A_r.",
+      "dependencies": "The definition uses Lagrange interpolation and the canonical prime-field embedding. Its support describes the dual of the trace evaluation code.",
+      "hypotheses": "For r < N the interpolant uses all q distinct field points and has degree at most q−1. At r = N the definition tests w = 0.",
+      "nonvacuity": "At each cutoff the zero word fits the definition, since below the final cutoff its interpolant has every coefficient zero.",
+      "quantifiers": "For each word w from F to ZMod p and each excluded natural exponent j, the coefficient condition applies at every cutoff r below N.",
+      "scope_and_credit": "The reflected dual is part of TrureTuring’s formalized answer. Delsarte’s trace and subfield-subcode duality supplies coding-theoretic background.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For q = p each symbol occurs once. For any proper extension the exponents again sum to q over all p symbols.",
+      "clause": "balanced-composition",
+      "conclusion": "The monomial selects exactly q/p appearances of each prime-field symbol among the q evaluation points.",
+      "definitions": "The finite-support exponent vector identifies the monomial with exponent q/p on each X_a. The Fourier formula uses that vector as the coefficient index.",
+      "dependencies": "Wan derives trace balance using the minimal polynomial of ψ₀(1). Lean expresses the exponents via a finitely supported function.",
+      "hypotheses": "The prime p divides q since q = p^m with m at least one, so natural division gives the exact trace-fiber size.",
+      "nonvacuity": "The absolute trace of the input is one balanced word on F, with each fiber of size q/p.",
+      "quantifiers": "Every symbol a in ZMod p gets the same exponent q/p and indexes its own variable in the coefficient formula.",
+      "scope_and_credit": "The balance criterion is due to Wan in this source. Its coefficient extraction via a complete weight enumerator is part of the answer formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The expression applies at r = 0 and at r = N. At N the zero word contributes a product of sums with every coefficient multiplier equal to one.",
+      "clause": "fourier-formula",
+      "conclusion": "The coefficient at the balanced composition is divided by p^(q−d) and multiplied by p^(m(r+1)−d), giving the displayed U_r.",
+      "definitions": "The coefficient multiplier is ζ raised to the standard integer representative of the prime-field product w(x)a.",
+      "dependencies": "The complete MacWilliams transform supplies the coefficient relation. Dual cardinality and uniform trace fibers give the two normalization factors.",
+      "hypotheses": "The size d is bounded by q and by m(r+1), so the natural subtractions give the intended exponents. The denominator is a positive prime power.",
+      "nonvacuity": "All index sets are finite, the denominator is nonzero and the reflected word set contains zero at every cutoff.",
+      "quantifiers": "For each cutoff and root ζ, the outer sum is over reflected words, the product is over x in F and the inner sum is over symbols a.",
+      "scope_and_credit": "The fixed TrureTuring result states this formula. Wan supplies the question, the balance criterion and the terminal total.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The WithBot degree bound admits the zero polynomial before the vanishing test. Its sum is q, so it contributes no element to the counted subtype.",
+      "clause": "cumulative-count",
+      "conclusion": "The finite cardinality cast to ℂ equals the explicit Fourier coefficient expression U_r at each cutoff.",
+      "definitions": "The subtype restricts the polynomial degree before evaluation and imposes S f = 0 with the fixed standard character.",
+      "dependencies": "Trace balance recognizes vanishing and the uniform trace-evaluation fibers convert the balanced word count to a polynomial count.",
+      "hypotheses": "The bound uses the same q as the trace sum and includes degrees divisible by p.",
+      "nonvacuity": "Degree-bounded polynomials form a finite set of coefficient vectors. The identity polynomial provides a vanishing example at every allowed cutoff of at least one.",
+      "quantifiers": "The cumulative equality applies at every natural cutoff r from zero to q−1 and counts polynomials over the same field F.",
+      "scope_and_credit": "TrureTuring uses cumulative counts to answer the exact-degree question. The terminal cumulative count agrees with Wan’s (5.1).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero polynomial has bottom degree and sum q. Every nonzero constant has degree zero and its sum also stays nonzero.",
+      "clause": "degree-zero",
+      "conclusion": "Both equalities yield zero, giving the stated M_0(q) = U_0 = 0.",
+      "definitions": "The first equality counts polynomials of degree exactly zero with S f = 0. The second evaluates the same coefficient formula at zero.",
+      "dependencies": "Polynomial.degree identifies the constants and S is termwise constant on them. The cumulative equality then gives U_0.",
+      "hypotheses": "The finite field is nonempty and the character takes nonzero complex values. A constant polynomial has a sum equal to q times one such value.",
+      "nonvacuity": "Nonzero constant polynomials exist over every admitted field, so the empty vanishing subtype records a genuine count.",
+      "quantifiers": "For each admitted F and nontrivial ψ the target gives the exact degree-zero count and the cumulative count at cutoff zero.",
+      "scope_and_credit": "Wan states M_0(q) = 0 after Problem 5.2. TrureTuring includes U_0 = 0 for the consecutive-difference formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At degree one the difference uses U_0. At the last positive degree it uses cutoffs q−1 and q−2, including when q = 2.",
+      "clause": "positive-exact-degree",
+      "conclusion": "The cast cardinality equals U(r+1)−U(r) in ℂ, determining each requested positive exact-degree count.",
+      "definitions": "The subtype tests polynomial degree exactly r+1 together with character-sum vanishing. Both neighboring counts use the same function U.",
+      "dependencies": "The finite degree-at-most-r+1 set partitions into the lower cutoff and the exact-degree-r+1 part. Their cardinalities give the consecutive difference.",
+      "hypotheses": "The successor bound puts both cutoffs in the domain of the cumulative count at the same field and character.",
+      "nonvacuity": "For each admissible field, the identity polynomial has degree one and vanishing standard sum, so the assertion gives a genuine nonempty count at that degree.",
+      "quantifiers": "The Lean natural variable is the predecessor index. The successor r+1 ranges over every positive degree from one through q−1.",
+      "scope_and_credit": "This conjunct answers the per-degree alternative in Wan’s Problem 5.2 using the fixed TrureTuring result.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For q = p the lift factor is one and the total is q!. In proper extensions each balanced word has independent choices in the trace fibers.",
+      "clause": "terminal-total",
+      "conclusion": "The equality gives the balanced multinomial times (q/p)^q, reproducing the aggregate count in (5.1).",
+      "definitions": "Nat.multinomial uses p entries of size q/p. The lift factor is (q/p)^q and the natural product is cast to ℂ.",
+      "dependencies": "The terminal dual has only zero, giving the multinomial coefficient. Each absolute-trace fiber then supplies q/p choices at every point.",
+      "hypotheses": "Since p divides q, the exponents total q. At cutoff q−1 Lagrange interpolation represents each function on F uniquely.",
+      "nonvacuity": "The balanced multinomial is positive because the q positions admit a partition into p blocks of size q/p, and every symbol admits a lift.",
+      "quantifiers": "For each admissible field and character this equality is at the single terminal cutoff q−1 and the multinomial indexes every symbol.",
+      "scope_and_credit": "Daqing Wan establishes this aggregate formula in §5, page 11. The frozen target recovers it from its explicit coefficient formula.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "34948e1446b321c85af7795b4703ecbec086012c6cac978f76131f802c84154c",
+  "repository": "lean4human/L4H-20261209-131009-3A60-WanVanishingCharacterSumDegreeCounts",
+  "reviewer_operation": "site-review-nKsuLwbAzd9m6sR2Ci9YFqT5HPbYbLe5YXyvhsSNgvI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The fixed arXiv v1 text at §5 pages 10–11 defines the standard character and M_r(q), states (5.1), and asks for each M_r(q) or its distribution. The frozen README and Target cover the field and fixed character, the orbit labels, reflected dual, balanced composition and Fourier expression, and all four count obligations. Every exact degree in the source interval occurs, including zero, with degree taken before evaluation. The second moment and the classification remarks have separate source coordinates. TrureTuring supplies the reflected-dual answer formula and Wan receives credit for the terminal total.",
+  "source_digest": "ec0a3754ccbd18991659fd5a5f331b2eec037206531f43a7bf2b18138ae50548",
+  "target_id": "proposition"
+}
